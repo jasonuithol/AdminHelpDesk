@@ -1,0 +1,9 @@
+{
+    "name": "HelpDesk",
+    "version_number": "1.0.0",
+    "website_url": "",
+    "description": "Enhanced console tools for Valheim players and server admins. See what commands are available, why they're blocked, inspect mods across the session, and unlock permissions — all from the in-game console.",
+    "dependencies": [
+        "denikson-BepInExPack_Valheim-5.4.2202"
+    ]
+}

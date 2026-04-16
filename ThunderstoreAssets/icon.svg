@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Background -->
+  <rect width="256" height="256" rx="24" fill="#1a1a2e"/>
+
+  <!-- Terminal window chrome -->
+  <rect x="24" y="40" width="208" height="148" rx="8" fill="#0f0f1a" stroke="#3a3a5c" stroke-width="2"/>
+
+  <!-- Title bar -->
+  <rect x="24" y="40" width="208" height="28" rx="8" fill="#2a2a4a"/>
+  <rect x="24" y="54" width="208" height="14" fill="#2a2a4a"/>
+
+  <!-- Title bar dots -->
+  <circle cx="46" cy="54" r="5" fill="#ff5f57"/>
+  <circle cx="62" cy="54" r="5" fill="#febc2e"/>
+  <circle cx="78" cy="54" r="5" fill="#28c840"/>
+
+  <!-- Crown icon centered in title bar -->
+  <g transform="translate(128, 54)">
+    <polygon points="-18,8 -18,-6 -8,2 0,-10 8,2 18,-6 18,8" fill="#f0c040" stroke="#c09020" stroke-width="1.5" stroke-linejoin="round"/>
+    <rect x="-18" y="8" width="36" height="5" rx="1" fill="#f0c040"/>
+  </g>
+
+  <!-- Terminal lines -->
+  <!-- Line 1: prompt + ac cheats -->
+  <text x="36" y="96" font-family="monospace" font-size="14" fill="#aaffaa">$ ac cheats</text>
+  <!-- Line 2: response -->
+  <text x="36" y="116" font-family="monospace" font-size="14" fill="#ffff88">Cheats override: true</text>
+  <!-- Line 3: prompt + spawn -->
+  <text x="36" y="136" font-family="monospace" font-size="14" fill="#aaffaa">$ spawn Troll</text>
+  <!-- Line 4: blinking cursor line -->
+  <text x="36" y="156" font-family="monospace" font-size="14" fill="#aaffaa">$ </text>
+  <rect x="58" y="143" width="9" height="14" fill="#aaffaa" opacity="0.85"/>
+
+  <!-- Bottom label -->
+  <text x="128" y="218" font-family="sans-serif" font-size="22" font-weight="bold" fill="#aaffaa" text-anchor="middle" letter-spacing="3">ADMIN</text>
+  <text x="128" y="242" font-family="sans-serif" font-size="22" font-weight="bold" fill="#f0c040" text-anchor="middle" letter-spacing="3">CHEATS</text>
+</svg>
