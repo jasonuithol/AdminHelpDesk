@@ -9,7 +9,7 @@ namespace AdminCheats
     {
         public const string PluginGUID = "helpdesk";
         public const string PluginName = "HelpDesk";
-        public const string PluginVersion = "1.0.0";
+        public const string PluginVersion = "1.0.1";
 
         internal static ManualLogSource Log;
 

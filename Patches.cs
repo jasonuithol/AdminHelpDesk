@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
+using UnityEngine;
 
 namespace AdminCheats
 {
@@ -252,10 +253,168 @@ namespace AdminCheats
         }
     }
 
+    // --- Ping RPC ---
+
+    public static class PingManager
+    {
+        private static FieldInfo _peersField;
+        private static Terminal _pendingContext;
+        private static long _requesterPeerID;
+        private static readonly Dictionary<long, long> _probeTimestamps = new Dictionary<long, long>();
+        private static readonly Dictionary<long, long> _results = new Dictionary<long, long>();
+        private static List<ZNetPeer> _probedPeers = new List<ZNetPeer>();
+        private static float _elapsed;
+        private static bool _waiting;
+        private const float Timeout = 3f;
+
+        public static void Register()
+        {
+            ZRoutedRpc.instance.Register("HelpDesk_RequestPing", new Action<long>(OnRequestPing));
+            ZRoutedRpc.instance.Register("HelpDesk_PingProbe", new Action<long>(OnPingProbe));
+            ZRoutedRpc.instance.Register("HelpDesk_PingPong", new Action<long>(OnPingPong));
+            ZRoutedRpc.instance.Register<string>("HelpDesk_PingResults", new Action<long, string>(OnPingResults));
+        }
+
+        private static List<ZNetPeer> GetPeers()
+        {
+            if (_peersField == null)
+                _peersField = typeof(ZRoutedRpc).GetField("m_peers", BindingFlags.Instance | BindingFlags.NonPublic);
+            return (List<ZNetPeer>)_peersField.GetValue(ZRoutedRpc.instance);
+        }
+
+        // Admin client: request pings from server
+        public static void RequestPings(Terminal context)
+        {
+            _pendingContext = context;
+            ZRoutedRpc.instance.InvokeRoutedRPC("HelpDesk_RequestPing");
+        }
+
+        // Host: run pings directly
+        public static void RunPingsLocally(Terminal context)
+        {
+            StartProbing(context, 0);
+        }
+
+        // Server: admin requested pings
+        private static void OnRequestPing(long sender)
+        {
+            if (!ZNet.instance.IsServer()) return;
+            StartProbing(null, sender);
+        }
+
+        private static void StartProbing(Terminal context, long requesterPeerID)
+        {
+            _pendingContext = context;
+            _requesterPeerID = requesterPeerID;
+            _probeTimestamps.Clear();
+            _results.Clear();
+            _probedPeers = new List<ZNetPeer>();
+            _elapsed = 0f;
+            _waiting = true;
+
+            foreach (var peer in GetPeers())
+            {
+                if (!peer.IsReady()) continue;
+                _probeTimestamps[peer.m_uid] = DateTime.UtcNow.Ticks;
+                _probedPeers.Add(peer);
+                ZRoutedRpc.instance.InvokeRoutedRPC(peer.m_uid, "HelpDesk_PingProbe");
+            }
+
+            if (_probedPeers.Count == 0)
+                FlushResults();
+        }
+
+        // Client: server probed us, pong back immediately
+        private static void OnPingProbe(long sender)
+        {
+            ZRoutedRpc.instance.InvokeRoutedRPC("HelpDesk_PingPong");
+        }
+
+        // Server: client ponged back, record RTT
+        private static void OnPingPong(long sender)
+        {
+            if (!_waiting) return;
+            if (_probeTimestamps.TryGetValue(sender, out long ticks))
+                _results[sender] = (DateTime.UtcNow.Ticks - ticks) / TimeSpan.TicksPerMillisecond;
+            if (_results.Count >= _probedPeers.Count)
+                FlushResults();
+        }
+
+        // Called from ZNet.Update on main thread — handles timeout
+        public static void OnUpdate()
+        {
+            if (!_waiting) return;
+            _elapsed += Time.deltaTime;
+            if (_elapsed >= Timeout)
+                FlushResults();
+        }
+
+        private static void FlushResults()
+        {
+            if (!_waiting) return;
+            _waiting = false;
+
+            var lines = new List<string>();
+            foreach (var peer in _probedPeers)
+            {
+                string name = peer.m_playerName.Length > 0 ? peer.m_playerName : $"uid:{peer.m_uid}";
+                string ms = _results.TryGetValue(peer.m_uid, out long val) ? val.ToString() : "timeout";
+                lines.Add($"{name}|{ms}");
+            }
+
+            string data = string.Join("\n", lines);
+
+            if (_requesterPeerID != 0)
+                ZRoutedRpc.instance.InvokeRoutedRPC(_requesterPeerID, "HelpDesk_PingResults", data);
+            else
+                PrintResults(_pendingContext, data);
+
+            _pendingContext = null;
+        }
+
+        // Client: server sent us results
+        private static void OnPingResults(long sender, string data)
+        {
+            if (_pendingContext == null) return;
+            PrintResults(_pendingContext, data);
+            _pendingContext = null;
+        }
+
+        public static void PrintResults(Terminal context, string data)
+        {
+            if (context == null) return;
+            if (string.IsNullOrEmpty(data))
+            {
+                context.AddString("No connected peers.");
+                return;
+            }
+            context.AddString($"<color={Overrides.green}>--- Ping results ---</color>");
+            foreach (string line in data.Split('\n'))
+            {
+                string[] parts = line.Split('|');
+                if (parts.Length != 2) continue;
+                bool isTimeout = parts[1] == "timeout";
+                string color = isTimeout ? Overrides.red : Overrides.green;
+                string display = isTimeout ? "timeout" : $"{parts[1]}ms";
+                context.AddString($"  <color={Overrides.green}>{parts[0]}</color>  <color={color}>{display}</color>");
+            }
+        }
+    }
+
     [HarmonyPatch(typeof(ZNet), "Start")]
     public static class ZNetStartPatch
     {
-        static void Postfix() => ModSync.Register();
+        static void Postfix()
+        {
+            ModSync.Register();
+            PingManager.Register();
+        }
+    }
+
+    [HarmonyPatch(typeof(ZNet), "Update")]
+    public static class ZNetUpdatePatch
+    {
+        static void Postfix() => PingManager.OnUpdate();
     }
 
     // --- Commands: flags toggle + enhanced help ---
@@ -371,6 +530,21 @@ namespace AdminCheats
                 args.Context.AddString("Context: "
                     + Overrides.FormatFlag("cheats", realCheats, Overrides.Cheats) + ", "
                     + Overrides.FormatFlag("server", realServer, Overrides.Server));
+            });
+
+            // ping — measure RTT to all connected clients
+            new Terminal.ConsoleCommand("ping", "Measure ping to all connected clients", delegate(Terminal.ConsoleEventArgs args)
+            {
+                if (ZNet.instance == null)
+                {
+                    args.Context.AddString("Not connected.");
+                    return;
+                }
+                args.Context.AddString($"<color={Overrides.yellow}>Pinging all peers...</color>");
+                if (ZNet.instance.IsServer())
+                    PingManager.RunPingsLocally(args.Context);
+                else
+                    PingManager.RequestPings(args.Context);
             });
 
             // mods — list loaded BepInEx plugins on client and server

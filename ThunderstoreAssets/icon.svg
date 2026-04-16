@@ -21,17 +21,19 @@
   </g>
 
   <!-- Terminal lines -->
-  <!-- Line 1: prompt + ac cheats -->
-  <text x="36" y="96" font-family="monospace" font-size="14" fill="#aaffaa">$ ac cheats</text>
-  <!-- Line 2: response -->
-  <text x="36" y="116" font-family="monospace" font-size="14" fill="#ffff88">Cheats override: true</text>
-  <!-- Line 3: prompt + spawn -->
-  <text x="36" y="136" font-family="monospace" font-size="14" fill="#aaffaa">$ spawn Troll</text>
-  <!-- Line 4: blinking cursor line -->
-  <text x="36" y="156" font-family="monospace" font-size="14" fill="#aaffaa">$ </text>
-  <rect x="58" y="143" width="9" height="14" fill="#aaffaa" opacity="0.85"/>
+  <!-- Line 1: flags command -->
+  <text x="36" y="93" font-family="monospace" font-size="13" fill="#aaffaa">$ flags cheats</text>
+  <!-- Line 2: flags response -->
+  <text x="36" y="111" font-family="monospace" font-size="13" fill="#ffff88">Cheats: OVERRIDE</text>
+  <!-- Line 3: ping command -->
+  <text x="36" y="129" font-family="monospace" font-size="13" fill="#aaffaa">$ ping</text>
+  <!-- Line 4: ping response -->
+  <text x="36" y="147" font-family="monospace" font-size="13" fill="#aaffaa">Testy Cal  <tspan fill="#aaffaa">66ms</tspan></text>
+  <!-- Line 5: mods command with cursor -->
+  <text x="36" y="165" font-family="monospace" font-size="13" fill="#aaffaa">$ mods</text>
+  <rect x="80" y="152" width="8" height="13" fill="#aaffaa" opacity="0.85"/>
 
   <!-- Bottom label -->
-  <text x="128" y="218" font-family="sans-serif" font-size="22" font-weight="bold" fill="#aaffaa" text-anchor="middle" letter-spacing="3">ADMIN</text>
-  <text x="128" y="242" font-family="sans-serif" font-size="22" font-weight="bold" fill="#f0c040" text-anchor="middle" letter-spacing="3">CHEATS</text>
+  <text x="128" y="215" font-family="sans-serif" font-size="22" font-weight="bold" fill="#aaffaa" text-anchor="middle" letter-spacing="3">HELP</text>
+  <text x="128" y="240" font-family="sans-serif" font-size="22" font-weight="bold" fill="#f0c040" text-anchor="middle" letter-spacing="3">DESK</text>
 </svg>

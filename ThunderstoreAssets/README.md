@@ -1,10 +1,16 @@
 # HelpDesk
 
-Allows server admins and hosts to bypass Valheim's command permission restrictions, enabling access to cheat/server-only/network-only console commands without enabling global cheat mode.
+Enhanced in-game console tools for Valheim players and server admins.
 
-## Core Feature: Override System
+![HelpDesk in action](screenshot.png)
 
-Four independent toggles that each bypass a specific gate-check on commands:
+## Commands
+
+### `help`
+Replaces the default help output with a full command listing showing every command — including normally hidden ones — with color-coded permission tags indicating whether each command is accessible and why.
+
+### `flags [toggle]`
+Shows and manages permission overrides. Each toggle bypasses a specific gate-check on console commands:
 
 | Toggle | What it bypasses |
 |---|---|
@@ -13,28 +19,17 @@ Four independent toggles that each bypass a specific gate-check on commands:
 | `network` | Commands that require an active network |
 | `secret` | Commands that are hidden from listings |
 
-All can be toggled via the `flags` console command:
-
 - `flags` — Show current override status
-- `flags cheats` — Toggle cheats override
-- `flags server` — Toggle server override
-- `flags network` — Toggle network override
-- `flags secret` — Toggle secret override
-- `flags all` — Toggle all overrides at once
+- `flags cheats` / `flags server` / `flags network` / `flags secret` — Toggle individually
+- `flags all` — Toggle all at once
 - `flags off` / `flags reset` — Disable all overrides
 
-## Enhanced `help` Command
+### `mods`
+Lists all loaded BepInEx mods. When connected to a dedicated server, also fetches and displays the server's mod list. If other connected clients have HelpDesk installed, their mod lists are shown too.
 
-Overrides the default help display to show:
-
-- All commands (including normally hidden ones)
-- Per-command permission tags (cheat, server, network, remote, secret)
-- Color-coded status showing exactly which requirements are met or blocking access
-
-## `mods` Command
-
-Lists loaded BepInEx mods. When connected to a server, also fetches and displays the server's mod list. If other connected clients have AdminCheats installed, their mod lists are shown too.
+### `ping`
+Measures round-trip time from the server to every connected client and prints the results. Useful for diagnosing connection quality across your session.
 
 ## Diagnostic Output
 
-When a command fails, a detailed breakdown is printed showing the real state vs. required state for every relevant flag — useful for debugging why a command isn't working.
+When a console command fails validation, HelpDesk prints a detailed breakdown showing the real state vs. required state for every relevant flag — so you always know exactly why a command isn't working.
