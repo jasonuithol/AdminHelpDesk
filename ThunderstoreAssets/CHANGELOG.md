@@ -1,5 +1,9 @@
 # HelpDesk Changelog
 
+## 1.0.2
+
+- Updated BepInEx dependency to 5.4.2333
+
 ## 1.0.1
 
 - Added categories to Thunderstore listing
